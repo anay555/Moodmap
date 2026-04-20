@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodMap | Track Your Inner Vibe</title>
+    <meta name="description" content="A simple app to track and analyze your daily mood patterns.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://generativelanguage.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://generativelanguage.googleapis.com; img-src 'self' data:;">
+    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <nav class="navbar" aria-label="Main Navigation">
+        <div class="logo">
+            <span class="emoji">⚡</span> MoodMap
+        </div>
+        <div style="font-size: 0.9rem; color: var(--text-muted);">Your calendar, tuned to your energy</div>
+    </nav>
+
+    <div class="layout">
+        <aside class="sidebar" aria-label="Sidebar Navigation">
+            <ul class="nav-links">
+                <li class="active" data-target="today" tabindex="0" role="button" aria-label="Navigate to Today View">
+                    <span class="nav-icon" aria-hidden="true">📅</span> Today
+                </li>
+                <li data-target="patterns" tabindex="0" role="button" aria-label="Navigate to Patterns View">
+                    <span class="nav-icon" aria-hidden="true">📊</span> Patterns
+                </li>
+                <li data-target="weekly" tabindex="0" role="button" aria-label="Navigate to Weekly Report View">
+                    <span class="nav-icon" aria-hidden="true">📈</span> Weekly Report
+                </li>
+            </ul>
+        </aside>
+
+        <main class="content" id="main-content">
+
+            <!-- Today View -->
+            <section id="today" class="view active-view" aria-label="Today View">
+                <div class="view-header">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <h1 id="today-heading">Today's Mood</h1>
+                        <button class="help-btn" aria-label="Help for Today view" data-tooltip="Log your energy level each day. Gemini will analyze your history and give personalized tips.">?</button>
+                    </div>
+                    <p>How are you feeling right now?</p>
+                </div>
+
+                <div class="card-grid">
+                    <!-- Mood Check-in Card -->
+                    <div class="card" id="mood-checkin-card" style="grid-column: 1 / -1;">
+                        <!-- Form State -->
+                        <div id="mood-form-container">
+                            <h2 class="card-title" id="greeting-text" style="font-size: 1.6rem; margin-bottom: 0.5rem;">Good morning! How's your energy today?</h2>
+                            <p class="text-muted" style="margin-bottom: 1.5rem;">Select an energy level to kickstart your tracking.</p>
+
+                            <div class="energy-selector" role="group" aria-label="Energy level selector">
+                                <button class="energy-btn" data-value="1" data-emoji="😴" title="Very Low" aria-label="Very Low Energy Level 1" tabindex="0">😴</button>
+                                <button class="energy-btn" data-value="2" data-emoji="😕" title="Low"      aria-label="Low Energy Level 2"      tabindex="0">😕</button>
+                                <button class="energy-btn" data-value="3" data-emoji="😐" title="Neutral"  aria-label="Neutral Energy Level 3"   tabindex="0">😐</button>
+                                <button class="energy-btn" data-value="4" data-emoji="😊" title="Good"     aria-label="Good Energy Level 4"      tabindex="0">😊</button>
+                                <button class="energy-btn" data-value="5" data-emoji="⚡" title="High"     aria-label="High Energy Level 5"      tabindex="0">⚡</button>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="energy-reason">What's affecting your energy? (optional)</label>
+                                <input type="text" id="energy-reason" placeholder="E.g., Slept poorly, had a great workout..." class="text-input" aria-label="Reason for mood">
+                            </div>
+
+                            <button id="log-mood-btn" class="primary-btn" disabled aria-label="Log currently selected mood">Log Mood</button>
+                        </div>
+
+                        <!-- Success / Already Logged State -->
+                        <div id="mood-success-container" style="display: none;">
+                            <h2 class="card-title" style="color: var(--accent-color); font-size: 1.6rem; margin-bottom: 1.5rem;">⚡ Energy logged! Let's optimize your day.</h2>
+                            <div class="logged-summary">
+                                <div class="logged-emoji" id="logged-emoji-display">⚡</div>
+                                <div class="logged-details">
+                                    <p id="logged-reason-display" style="font-size: 1.15rem; font-weight: 500;"></p>
+                                    <p id="logged-time-display" style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;"></p>
+                                </div>
+                            </div>
+                            <button id="edit-mood-btn" class="secondary-btn">Edit Entry</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">Daily Quote</h2>
+                        <p style="font-style: italic; line-height: 1.6;">"Every day is a new beginning. Take a deep breath, smile, and start again."</p>
+                    </div>
+
+                    <!-- Gemini Insights (triggered after mood log) -->
+                    <div id="insights-container" style="grid-column: 1 / -1; display: none; width: 100%;">
+                        <!-- Injected by calendar.js / loadInsights -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Patterns View -->
+            <section id="patterns" class="view" aria-label="Patterns View">
+                <div class="view-header">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <h1 id="patterns-heading">Your Patterns</h1>
+                        <button class="help-btn" aria-label="Help for Patterns view" data-tooltip="A 7-day heatmap and weekly bar chart built from your local mood history — no sign-in required.">?</button>
+                    </div>
+                    <p>Discover trends in your mood over time.</p>
+                </div>
+
+                <div class="card-grid">
+                    <div class="card" style="grid-column: 1 / -1; padding-bottom: 2rem;">
+                        <h2 class="card-title">7-Day Energy Map</h2>
+                        <div id="heatmap-container" class="heatmap-grid">
+                            <!-- Injected by patterns.js -->
+                        </div>
+                    </div>
+
+                    <div class="card" style="grid-column: 1 / -1; padding-bottom: 3.5rem;">
+                        <h2 class="card-title">Weekly Averages</h2>
+                        <div id="bar-chart-container" class="css-bar-chart">
+                            <!-- Injected by patterns.js -->
+                        </div>
+                    </div>
+
+                    <div id="summary-container" style="grid-column: 1 / -1; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                        <!-- Injected by patterns.js -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Weekly Report View -->
+            <section id="weekly" class="view" aria-label="Weekly Report View">
+                <div class="view-header">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <h1 id="weekly-heading">Weekly Report</h1>
+                        <button class="help-btn" aria-label="Help for Weekly Report" data-tooltip="Week-over-week energy stats powered by your local history. Download as a .txt report anytime.">?</button>
+                    </div>
+                    <p>Your mood summary for the past 7 days.</p>
+                </div>
+
+                <div class="weekly-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+                    <h2>Your Week in Energy ⚡</h2>
+                    <button class="primary-btn" id="download-report-btn" style="width: auto;" aria-label="Download weekly report as text file">Download Report</button>
+                </div>
+
+                <div class="dashboard-stats" id="weekly-dashboard-stats">
+                    <!-- Injected by weekly.js -->
+                </div>
+
+                <div class="card" style="margin-top: 2rem;">
+                    <h2 class="card-title" style="margin-bottom: 1rem;">✨ Gemini Coach</h2>
+                    <div id="ai-weekly-insight" style="background: rgba(59, 130, 246, 0.05); padding: 1.5rem; border-radius: 1rem; border: 1px solid rgba(59, 130, 246, 0.2);">
+                        <p class="text-muted" style="text-align: center;">Click "Weekly Report" to generate your personalized coaching.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="gemini.js"></script>
+    <script src="patterns.js"></script>
+    <script src="weekly.js"></script>
+</body>
+</html>
